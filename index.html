@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroSmart — Crop Recommendation</title>
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ── HEADER ─────────────────────────────────────────── -->
+  <header class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10"/>
+        <path d="M12 2v10l4-4"/>
+        <path d="M20 6c1.5 1 2 2.5 2 4"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <div class="brand-name">AgroSmart</div>
+      <div class="brand-sub">Crop Recommendation · Decision Tree · Kaggle Dataset</div>
+    </div>
+    <div class="acc-badge">96.4% acurácia</div>
+  </header>
+
+  <!-- ── PRESETS ────────────────────────────────────────── -->
+  <div class="section-label">Presets rápidos — médias reais do dataset</div>
+  <div class="crop-grid" id="presets"></div>
+
+  <!-- ── CONTROLES + RESULTADO ──────────────────────────── -->
+  <div class="grid-2">
+
+    <!-- Solo -->
+    <div class="ctrl-card">
+      <div class="section-label">Solo — macronutrientes</div>
+      <div class="ctrl">
+        <span class="ctrl-lbl">Nitrogênio N</span>
+        <input type="range" min="0" max="140" value="80" id="sN" oninput="update()">
+        <span class="num" id="vN">80</span><span class="unit">kg/ha</span>
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-lbl">Fósforo P</span>
+        <input type="range" min="5" max="145" value="48" id="sP" oninput="update()">
+        <span class="num" id="vP">48</span><span class="unit">kg/ha</span>
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-lbl">Potássio K</span>
+        <input type="range" min="5" max="205" value="40" id="sK" oninput="update()">
+        <span class="num" id="vK">40</span><span class="unit">kg/ha</span>
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-lbl">pH do solo</span>
+        <input type="range" min="35" max="95" value="63" id="sPH" oninput="update()">
+        <span class="num" id="vPH">6.3</span><span class="unit"></span>
+      </div>
+    </div>
+
+    <!-- Resultado + Clima -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="result-big">
+        <div class="res-label">Cultura recomendada</div>
+        <div class="res-crop" id="res-crop">—</div>
+        <div class="res-conf">
+          <div class="conf-bar-wrap">
+            <div class="conf-bar" id="conf-bar" style="width:0%"></div>
+          </div>
+          <span class="conf-pct" id="conf-pct">—</span>
+        </div>
+      </div>
+
+      <div class="ctrl-card" style="flex:1">
+        <div class="section-label">Clima</div>
+        <div class="ctrl">
+          <span class="ctrl-lbl">Temperatura</span>
+          <input type="range" min="8" max="44" value="24" id="sT" oninput="update()">
+          <span class="num" id="vT">24</span><span class="unit">°C</span>
+        </div>
+        <div class="ctrl">
+          <span class="ctrl-lbl">Umidade</span>
+          <input type="range" min="14" max="100" value="82" id="sH" oninput="update()">
+          <span class="num" id="vH">82</span><span class="unit">%</span>
+        </div>
+        <div class="ctrl">
+          <span class="ctrl-lbl">Chuva</span>
+          <input type="range" min="20" max="300" value="230" id="sR" oninput="update()">
+          <span class="num" id="vR">230</span><span class="unit">mm</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STAT CARDS ─────────────────────────────────────── -->
+  <div class="grid-3" id="stats-row"></div>
+
+  <!-- ── REGRAS DA ÁRVORE ───────────────────────────────── -->
+  <div class="rules-card">
+    <div class="section-label">Nós percorridos — regras da árvore de decisão</div>
+    <div id="rules-list"></div>
+  </div>
+
+  <!-- ── RADAR CHART ────────────────────────────────────── -->
+  <div class="chart-card">
+    <div class="section-label">Radar — perfil dos seus valores vs. média da cultura</div>
+    <canvas id="radar" height="300"></canvas>
+  </div>
+
+  <!-- ── BAR RANKING ────────────────────────────────────── -->
+  <div class="chart-card">
+    <div class="section-label">Ranking de compatibilidade — todas as culturas</div>
+    <canvas id="barChart" height="240"></canvas>
+  </div>
+
+  <!-- ── FOOTER ─────────────────────────────────────────── -->
+  <footer class="footer">
+    AgroSmart  · 2.196 amostras · 12 culturas · 7 atributos · Acurácia: 96.4%<br>
+    Desenvolvido por Vitória Ferreira dos Santos — <a href="https://github.com/vitoria-santos78" target="_blank">GitHub</a>
+  
+   
+
+</div><!-- /.app -->
+
+<!-- ── Scripts (ordem importa) ────────────────────────────── -->
+<script src="static/data/crops.js"></script>
+<script src="static/js/model.js"></script>
+<script src="static/js/charts.js"></script>
+<script src="static/js/app.js"></script>
+</body>
+</html>
